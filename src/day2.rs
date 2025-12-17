@@ -8,61 +8,43 @@ pub fn solve(path: &Path) -> Result<(), Box<dyn Error>> {
     file.read_to_string(&mut s)?;
 
     let mut total = 0;
+    let mut total_half = 0;
     for range in s.split(",") {
-        //println!("Part {}", part);
         let (min, max) = range
             .split_once("-")
             .ok_or(format!("Unable to parse range: {}", range))?;
-        total += sum_invalid(min.parse().unwrap(), max.trim_end().parse().unwrap());
-        //let min: i32 = min.parse()?;
-        //let max: i32 = max.trim_end().parse()?;
+        let (a, b) = sum_invalid(min.parse().unwrap(), max.trim_end().parse().unwrap());
+        total += a;
+        total_half += b;
     }
     println!("total {}", total);
+    println!("total half {}", total_half);
 
     return Ok(());
 }
 
-fn sum_invalid(min: u64, max: u64) -> u64 {
-    //println!("Checking {} {}", min, max);
-    if min > max {
-        return 0;
-    }
+fn sum_invalid(min: u64, max: u64) -> (u64, u64) {
     let mut total = 0;
-    let mut prefix: u64;
-    let min_dig = min.to_string().len();
-    let max_dig = max.to_string().len();
-    if min_dig != max_dig {
-        println!("Here {} {} {} {}", min_dig, max_dig, min, max);
-        total += sum_invalid(min, get_digits(min_dig) * 10 - 1);
-        for i in min_dig + 1..max_dig {
-            total += sum_invalid(get_digits(i), get_digits(i));
+    let mut total_half = 0;
+    for i in min..=max {
+        let s = i.to_string();
+        for chunk_size in (1..=s.len() / 2).rev() {
+            if s.len() % chunk_size != 0 {
+                continue;
+            }
+            let count = s
+                .chars()
+                .enumerate()
+                .all(|(i, c)| c == s.chars().nth(i % chunk_size).unwrap());
+            if count {
+                println!("Found: {}", i);
+                total += i;
+                if s.len() / chunk_size == 2 {
+                    total_half += i
+                }
+                break;
+            }
         }
-        total += sum_invalid(get_digits(max_dig), max);
-        return total;
     }
-
-    let min_s: &str = &min.to_string();
-    let prefix_len = if min_dig % 2 == 0 {
-        prefix = min_s.get(..min_dig / 2).unwrap().parse().unwrap();
-        min_dig / 2
-    } else {
-        return sum_invalid(get_digits(min_dig) * 10, max);
-    };
-
-    let exp = 10_u64.pow(prefix_len.try_into().unwrap());
-    let mut cur = prefix * exp + prefix;
-    while cur <= max {
-        if cur >= min {
-            total += cur;
-        }
-        println!("FOUND {}", cur);
-        prefix += 1;
-        cur = prefix * exp + prefix
-    }
-
-    total
-}
-
-fn get_digits(x: usize) -> u64 {
-    10_u64.pow((x - 1) as u32)
+    (total, total_half)
 }
