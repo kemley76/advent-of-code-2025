@@ -4,7 +4,7 @@ mod day1;
 mod day2;
 
 fn main() {
-    let solution = day2::solve(Path::new("data/day1.txt"));
+    let solution = day2::solve(Path::new("data/day2.txt"));
     match solution {
         Err(e) => {
             println!("Error! {:?}", e)

@@ -1,5 +1,6 @@
 use std::{error::Error, fs::File, io::Read, path::Path};
 
+#[allow(dead_code)]
 pub fn solve(path: &Path) -> Result<(), Box<dyn Error>> {
     // Open and read file
     let mut file = File::open(path)?;
