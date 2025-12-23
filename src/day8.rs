@@ -71,10 +71,30 @@ pub fn solve(path: &Path) -> Result<(), Box<dyn Error>> {
     distances.sort_by_key(|(_p1, _p2, dist)| *dist);
 
     let mut partitions: Vec<Partition> = Vec::new();
-    for (p1, p2, _) in distances.into_iter().take(1000) {
-        //println!("Pair {:?} {:?}", p1, p2);
+    for (i, (p1, p2, _)) in distances.into_iter().enumerate() {
+        if i == 1000 {
+            partitions.sort_by_key(|p| p.items.len());
+            let total = partitions
+                .iter()
+                .rev()
+                .take(3)
+                .fold(1, |acc: usize, p: &Partition| p.items.len() * acc);
+            println!("Total {}", total);
+        }
+
         let i1: Option<usize> = partitions.iter().position(|p| p.contains(&p1));
         let i2: Option<usize> = partitions.iter().position(|p| p.contains(&p2));
+        let points_in: usize = partitions.iter().map(|p| p.items.len()).sum();
+        let all_in = points_in == points.len();
+        let works: bool = match (i1, i2) {
+            (Some(a), Some(b)) if a != b && all_in && partitions.len() == 2 => true,
+            (None, Some(_)) | (Some(_), None) if points_in == points.len() - 1 => true,
+            _ => false,
+        };
+        if works {
+            println!("X coord mult: {} * {} = {}", p1.x, p2.x, p1.x * p2.x);
+            break;
+        }
 
         match (i1, i2) {
             (Some(a), Some(b)) if a == b => continue,
@@ -98,15 +118,5 @@ pub fn solve(path: &Path) -> Result<(), Box<dyn Error>> {
         }
     }
     //println!("Parts: {:?}", partitions);
-    partitions.sort_by_key(|p| p.items.len());
-    for p in partitions.iter() {
-        println!("Size: {}", p.items.len());
-    }
-    let total = partitions
-        .iter()
-        .rev()
-        .take(3)
-        .fold(1, |acc: usize, p: &Partition| p.items.len() * acc);
-    println!("Total {}", total);
     return Ok(());
 }
