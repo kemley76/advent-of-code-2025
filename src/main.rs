@@ -7,9 +7,10 @@ mod day4;
 mod day5;
 mod day6;
 mod day7;
+mod day8;
 
 fn main() {
-    let solution = day7::solve(Path::new("data/day7.txt"));
+    let solution = day8::solve(Path::new("data/day8.txt"));
     match solution {
         Err(e) => {
             println!("Error! {:?}", e)
